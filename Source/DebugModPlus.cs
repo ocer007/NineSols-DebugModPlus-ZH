@@ -69,6 +69,7 @@ public class DebugModPlus : BaseUnityPlugin {
 
             // config
             ChineseText.Initialize(Config);
+            ActionTraceModule.Initialize(Config);
             var configTimerMode = Config.Bind("SpeedrunTimer", "Timer Mode", TimerMode.Triggers);
             var changeModeShortcut = Config.Bind("SpeedrunTimer Shortcuts", "Cycle Timer Mode", new KeyboardShortcut());
             var resetTimerShortcut = Config.Bind("SpeedrunTimer Shortcuts", "Reset Timer", new KeyboardShortcut());
@@ -181,6 +182,7 @@ public class DebugModPlus : BaseUnityPlugin {
             debugUI.AddBindableMethods(Config, typeof(HitboxModule));
             debugUI.AddBindableMethods(Config, typeof(SavestateModule));
             debugUI.AddBindableMethods(Config, typeof(CheatModule));
+            debugUI.AddBindableMethods(Config, typeof(ActionTraceModule));
             // debugUI.AddBindableMethods(Config, typeof(FlagLoggerModule));
 
             FlagLoggerModule.Awake();
@@ -220,6 +222,7 @@ public class DebugModPlus : BaseUnityPlugin {
     private void Update() {
         if (!initializedSuccessfully) return;
 
+        ActionTraceModule.Update();
         FreecamModule.Update();
         MapTeleportModule.Update();
         InfotextModule.Update();
@@ -331,6 +334,12 @@ public class DebugModPlus : BaseUnityPlugin {
         }
 
         try {
+            ActionTraceModule.OnGui();
+        } catch (Exception e) {
+            Log.Error($"Error in ActionTraceModule overlay: {e}");
+        }
+
+        try {
             InfotextModule.OnGui();
         } catch (Exception e) {
             Log.Error($"Error in InfotextModule: {e}");
@@ -339,6 +348,7 @@ public class DebugModPlus : BaseUnityPlugin {
 
 
     private void OnDestroy() {
+        ActionTraceModule.Shutdown();
         Application.logMessageReceived -= HandleLog;
 
         harmony?.UnpatchSelf();

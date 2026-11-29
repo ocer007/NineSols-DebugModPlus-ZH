@@ -23,6 +23,7 @@
 
     <ItemGroup>
         <EmbeddedResource Include="../Resources/checkmark.png" />
+        <EmbeddedResource Include="../Resources/skills/*.png" LogicalName="DebugModPlus.skills.%(Filename)%(Extension)" />
         <EmbeddedResource Include="../Resources/languages/zh-CN.json" LogicalName="DebugModPlus.languages.zh-CN.json" />
     </ItemGroup>
 

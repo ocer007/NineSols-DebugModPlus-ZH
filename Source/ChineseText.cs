@@ -20,7 +20,7 @@ internal static class ChineseText {
     private static Font? font;
     private static ConfigEntry<string> language = null!;
     private static readonly Dictionary<string, Dictionary<string, string>> translations = new();
-    internal static Font Font => font ??= UnityEngine.Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "Noto Sans CJK SC", "Arial Unicode MS" }, 20);
+    internal static Font Font => font ??= UnityEngine.Font.CreateDynamicFontFromOSFont(new[] { "SimSun", "Microsoft YaHei", "Noto Sans CJK SC", "Arial Unicode MS" }, 20);
     internal static string CurrentCode => language?.Value ?? "en";
     internal static string CurrentName {
         get {
