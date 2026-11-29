@@ -61,7 +61,7 @@ public class HitboxModule : MonoBehaviour {
 
     private static HitboxType Filter => DebugModPlus.Instance.HitboxFilter.Value;
 
-    [BindableMethod(Name = "Toggle Hitboxes", DefaultKeybind = [KeyCode.LeftControl, KeyCode.B])]
+    [BindableMethod(Name = "Toggle Hitboxes", DefaultKeybind = [KeyCode.F5])]
     private static void ToggleHitboxes() {
         DebugModPlus.Instance.ConfigHitboxesEnabled.Value ^= true;
     }

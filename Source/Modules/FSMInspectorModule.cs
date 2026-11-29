@@ -28,33 +28,33 @@ public class FsmInspectorModule {
         var machines = runner.GetMachines();
 
         var mb = runner.GetComponent<MonsterBase>();
-        if (mb) text += $"\nMonster animation state {mb.currentPlayingAnimatorState}\n\n";
+        if (mb) text += $"\n{ChineseText.T("Monster animation state ")}{mb.currentPlayingAnimatorState}\n\n";
 
         foreach (var machine in machines) {
             var stateType = machine.GetType().GenericTypeArguments[0];
-            text += $"State type: {stateType}\n";
+            text += $"{ChineseText.T("State type: ")}{stateType}\n";
 
             var currentState = machine.CurrentStateMap.stateObj;
-            text += $"Current state: {currentState}\n";
+            text += $"{ChineseText.T("Current state: ")}{currentState}\n";
 
             foreach (var (state, stateBehaviour) in machine.GetStates()) {
                 text += $"  {state} ({stateBehaviour.GetType().Name})\n";
 
                 if (stateBehaviour is MonsterState monsterState) {
-                    text += $"    Exit State: {monsterState.exitState}\n";
+                    text += $"    {ChineseText.T("Exit State: ")}{monsterState.exitState}\n";
 
                     if (stateBehaviour is StealthPreAttackState pre) {
-                        text += $"    Approaching Scheme Index {pre.SchemesIndex}\n";
+                        text += $"    {ChineseText.T("Approaching Scheme Index ")}{pre.SchemesIndex}\n";
                         for (var i = 0; i < pre.ApproachingSchemes.Count; i++) {
                             var approaching = pre.ApproachingSchemes[i];
-                            text += $"    Approaching Scheme {i}: {approaching.name}\n";
-                            text += $"      exit range: {approaching.ExitApproachingRange}\n";
+                            text += $"    {ChineseText.T("Approaching Scheme ")}{i}: {approaching.name}\n";
+                            text += $"      {ChineseText.T("exit range: ")}{approaching.ExitApproachingRange}\n";
                         }
                     }
 
                     var stateActions =
                         AccessBaseField<AbstractStateAction[]>(stateBehaviour, typeof(MonsterState), "stateActions");
-                    if (stateActions.Length > 0) text += "HAS STATE ACTIONS\n";
+                    if (stateActions.Length > 0) text += ChineseText.T("Has state actions") + "\n";
                     // text += $"    {monsterState.AccessField<AbstractStateAction[]>("stateActions")}\n";
                     // ToastManager.Toast(field==null);
                     // text += $"    {monsterState.AccessField<AbstractStateAction[]>("stateActions")}\n";
@@ -101,20 +101,20 @@ public class FsmInspectorModule {
         if (runner) return InspectFsmMonsterLove(runner);
 
         var owner = gameObject.GetComponent<StateMachineOwner>();
-        if (!owner) return "No fsm found";
+        if (!owner) return ChineseText.T("No state machine found");
 
         var context = owner.FsmContext;
 
         if (context.fsm == null) {
-            text += "fsm is null?";
+            text += ChineseText.T("State machine is null");
             return text;
         }
 
-        text += $"Current State: {context.fsm.State.gameObject.name.TrimStartMatches("[State] ").ToString()}\n";
-        text += $"Last transition: {TransitionName(context.LastTransition)}\n";
+        text += $"{ChineseText.T("Current state: ")}{context.fsm.State.gameObject.name.TrimStartMatches("[State] ").ToString()}\n";
+        text += $"{ChineseText.T("Last transition: ")}{TransitionName(context.LastTransition)}\n";
         foreach (var state in context.States) {
-            text += $"State {StateName(state.name)}:\n";
-            text += "  Actions:\n";
+            text += $"{ChineseText.T("State " )}{StateName(state.name)}:\n";
+            text += "  " + ChineseText.T("Actions:") + "\n";
             foreach (var action in state.Actions) {
                 // just calls transitioncheck for its AbstractStateTransition
                 if (action is StateTransitionAction) continue;
@@ -124,18 +124,18 @@ public class FsmInspectorModule {
                 if (action is AnimatorPlayAction animAction) {
                     if (hideAnimationTransitions) continue;
 
-                    actionStr = $"play animation {animAction.StateName} on '{animAction.animator?.name}'";
+                    actionStr = ChineseText.Format("Play animation {0} on {1}", animAction.StateName, animAction.animator?.name ?? "null");
                 } else if (action is GameObjectActivateAction activateAction) {
                     actionStr =
                         $"{activateAction.name.TrimStartMatches("[Action] ").ToString()}";
                     if (activateAction.enableObj is { Count: > 0 }) {
                         actionStr +=
-                            $", enable object{(activateAction.enableObj.Count > 1 ? "s" : "")} {activateAction.enableObj.Select(x => $"'{x.name}'").Join()}";
+                            $", {ChineseText.T("enable objects")} {activateAction.enableObj.Select(x => $"'{x.name}'").Join()}";
                     }
 
                     if (activateAction.disableObj is { Count: > 0 }) {
                         actionStr +=
-                            $", disable object{(activateAction.disableObj.Count > 1 ? "s" : "")} {activateAction.disableObj.Select(x => $"'{x.name}'").Join()}";
+                            $", {ChineseText.T("disable objects")} {activateAction.disableObj.Select(x => $"'{x.name}'").Join()}";
                     }
                 } else if (action is StateEventAction stateEventAction) {
                     var hasEnter = UnityEventHasCalls(stateEventAction.OnStateEnterEvent);
@@ -143,22 +143,22 @@ public class FsmInspectorModule {
                     var hasExit = UnityEventHasCalls(stateEventAction.OnStateExitEvent);
 
                     actionStr =
-                        $"EventAction {(hasEnter ? "Enter " : "")}{(hasUpdate ? "Update " : "")}{(hasExit ? "Exit " : "")} {(!hasEnter && !hasUpdate && !hasExit ? "<empty>" : "")}";
+                        $"{ChineseText.T("EventAction")} {(hasEnter ? ChineseText.T("Enter") + " " : "")}{(hasUpdate ? ChineseText.T("Update") + " " : "")}{(hasExit ? ChineseText.T("Exit") + " " : "")}{(!hasEnter && !hasUpdate && !hasExit ? ChineseText.T("<empty>") : "")}";
                 } else if (action is SetVariableBoolAction setVarBoolAction) {
                     if (setVarBoolAction.Multiple) {
                         // todo
                     } else {
                         actionStr =
-                            $"set bool {VariableName(setVarBoolAction.targetFlag)} = {setVarBoolAction.TargetValue}";
+                            $"{ChineseText.T("set bool")} {VariableName(setVarBoolAction.targetFlag)} = {setVarBoolAction.TargetValue}";
                     }
                 }
 
                 if (action.GetComponent<RCGEventSender>() is { } sender) {
                     actionStr +=
-                        $"sending event {sender.eventType?.ToString().TrimEndMatches(" (RCGEventType)").ToString()} to {sender.bindReceivers?.Count} receivers";
+                        $"{ChineseText.T("sending event")} {sender.eventType?.ToString().TrimEndMatches(" (RCGEventType)").ToString()} {sender.bindReceivers?.Count} {ChineseText.T("to receivers")}";
                 }
 
-                if (!action.isActiveAndEnabled) actionStr = $"(disabled) {actionStr}";
+                if (!action.isActiveAndEnabled) actionStr = $"{ChineseText.T("(disabled)")} {actionStr}";
 
                 text += $"    {actionStr}\n";
             }
@@ -169,7 +169,7 @@ public class FsmInspectorModule {
                 if (hideDefaultTransitions && transition.IsDefaultTransition) continue;
 
                 if (transitionHeaderOnce) {
-                    text += "  Transitions:\n";
+                    text += "  " + ChineseText.T("Transitions:") + "\n";
                     transitionHeaderOnce = false;
                 }
 
@@ -177,7 +177,7 @@ public class FsmInspectorModule {
                     .TrimStartMatches("[Transition] ");
 
                 text +=
-                    $"    {(transition.IsDefaultTransition ? "default" : "")} to {StateName(transition.target.name)} ({transitionName.ToString()})\n";
+                    $"    {(transition.IsDefaultTransition ? ChineseText.T("default") : "")} {ChineseText.T("to")} {StateName(transition.target.name)} ({transitionName.ToString()})\n";
                 foreach (var condition in transition.Conditions()) {
                     var conditionStr = ConditionStr(condition);
                     text += $"      {conditionStr}\n";
@@ -195,7 +195,7 @@ public class FsmInspectorModule {
         switch (condition) {
             case FlagBoolCondition boolCondition: {
                 conditionStr =
-                    $"{name} bool flag {VariableName(boolCondition.flagBool)} current {boolCondition.flagBool?.FlagValue}";
+                    $"{name} {ChineseText.T("bool flag")} {VariableName(boolCondition.flagBool)} {ChineseText.T("current")} {boolCondition.flagBool?.FlagValue}";
                 if (showFlagIds) conditionStr += $" {boolCondition.flagBool?.boolFlag?.FinalSaveID}";
                 if (showFlagIds) conditionStr += $" {boolCondition.flagBool}";
                 break;
@@ -205,19 +205,19 @@ public class FsmInspectorModule {
                 break;
             }
             case PlayerMovePredictCondition movePredictCondition: {
-                conditionStr += "Player";
-                if (movePredictCondition.ParryDetect) conditionStr += " Parry";
-                if (movePredictCondition.DodgeDetect) conditionStr += " Dash";
-                if (movePredictCondition.JumpDetect) conditionStr += " Jump";
-                if (movePredictCondition.InAirDetect) conditionStr += " InAir";
-                if (movePredictCondition.AttackDetect) conditionStr += " Attack";
-                if (movePredictCondition.ThirdAttackDetect) conditionStr += " Third";
-                if (movePredictCondition.ChargeAttackDetect) conditionStr += " Charged";
-                if (movePredictCondition.FooDetect) conditionStr += " Foo";
-                if (movePredictCondition.ArrowDetect) conditionStr += " Shoots";
+                conditionStr += ChineseText.T("Player");
+                if (movePredictCondition.ParryDetect) conditionStr += " " + ChineseText.T("Parry");
+                if (movePredictCondition.DodgeDetect) conditionStr += " " + ChineseText.T("Dash");
+                if (movePredictCondition.JumpDetect) conditionStr += " " + ChineseText.T("Jump");
+                if (movePredictCondition.InAirDetect) conditionStr += " " + ChineseText.T("InAir");
+                if (movePredictCondition.AttackDetect) conditionStr += " " + ChineseText.T("Attack");
+                if (movePredictCondition.ThirdAttackDetect) conditionStr += " " + ChineseText.T("Third");
+                if (movePredictCondition.ChargeAttackDetect) conditionStr += " " + ChineseText.T("Charged");
+                if (movePredictCondition.FooDetect) conditionStr += " " + ChineseText.T("Foo");
+                if (movePredictCondition.ArrowDetect) conditionStr += " " + ChineseText.T("Shoots");
                 // ReSharper disable once CompareOfFloatsByEqualityOperator
                 if (movePredictCondition.randomChance != 1.0)
-                    conditionStr += $" at {movePredictCondition.randomChance * 100:0}%";
+                    conditionStr += $" {ChineseText.T("at")} {movePredictCondition.randomChance * 100:0}%";
                 break;
             }
             default: {
@@ -226,8 +226,8 @@ public class FsmInspectorModule {
             }
         }
 
-        if (condition.FinalResultInverted) conditionStr = $"(inverted) {conditionStr}";
-        return $"({(condition.FinalResult ? "true" : "false")}) {conditionStr}";
+        if (condition.FinalResultInverted) conditionStr = $"{ChineseText.T("(inverted)")} {conditionStr}";
+        return $"({ChineseText.T(condition.FinalResult ? "true" : "false")}) {conditionStr}";
     }
 
     public List<GameObject> Objects = [];
@@ -264,6 +264,7 @@ public class FsmInspectorModule {
         const int padding = 8;
         if (style == null) {
             style = new GUIStyle(GUI.skin.label) {
+                font = ChineseText.Font,
                 fontSize = 20,
                 normal = {
                     background = UiUtils.GetColorTexture(new Color(0f, 0f, 0f, 0.5f)),

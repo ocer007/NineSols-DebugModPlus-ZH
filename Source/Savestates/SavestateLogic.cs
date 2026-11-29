@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -178,7 +178,7 @@ public static class SavestateLogic {
                     playerSpawnPosition = () => playerPosition,
                 });
                 if (await Task.WhenAny(task, Task.Delay(5000)) != task) {
-                    ToastManager.Toast("Savestate was not loaded after 5s, aborting");
+                    ToastManager.Toast(ChineseText.T("Savestate was not loaded after 5s, aborting"));
                     return;
                 }
 

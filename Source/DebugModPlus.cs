@@ -68,6 +68,7 @@ public class DebugModPlus : BaseUnityPlugin {
             Log.Info($"Patched {harmony.GetPatchedMethods().Count()} methods...");
 
             // config
+            ChineseText.Initialize(Config);
             var configTimerMode = Config.Bind("SpeedrunTimer", "Timer Mode", TimerMode.Triggers);
             var changeModeShortcut = Config.Bind("SpeedrunTimer Shortcuts", "Cycle Timer Mode", new KeyboardShortcut());
             var resetTimerShortcut = Config.Bind("SpeedrunTimer Shortcuts", "Reset Timer", new KeyboardShortcut());
@@ -156,8 +157,11 @@ public class DebugModPlus : BaseUnityPlugin {
             HitboxModule = new GameObject().AddComponent<HitboxModule>();
             HitboxModule.Reload();
 
-            KeybindManager.Add(this, quantumConsoleModule.ToggleConsole, KeyCode.LeftControl, KeyCode.Period);
-            KeybindManager.Add(this, ToggleSettings, KeyCode.LeftControl, KeyCode.Comma);
+            var consoleShortcut = Config.Bind("Shortcuts", "ToggleConsole", new KeyboardShortcut(KeyCode.Period, KeyCode.LeftControl));
+            var settingsShortcut = Config.Bind("Shortcuts", "ToggleSettings", new KeyboardShortcut(KeyCode.F2));
+            KeybindManager.Add(this, quantumConsoleModule.ToggleConsole, () => consoleShortcut.Value);
+            KeybindManager.Add(this, ToggleSettings, () => settingsShortcut.Value);
+            InputBindings.Initialize(Config);
             KeybindManager.Add(this, () => SpeedrunTimerModule.CycleTimerMode(), () => changeModeShortcut.Value);
             KeybindManager.Add(this, () => SpeedrunTimerModule.ResetTimerUser(), () => resetTimerShortcut.Value);
             KeybindManager.Add(this, () => SpeedrunTimerModule.PauseTimer(), () => pauseTimerShortcut.Value);
@@ -239,7 +243,7 @@ public class DebugModPlus : BaseUnityPlugin {
 
 
         var canUseFsmPicker = Player.i?.playerInput.fsm.State is not PlayerInputStateType.UI;
-        if (configShortcutFsmPickerModifier.Value.IsPressed() && Input.GetMouseButtonDown(0)) {
+        if (configShortcutFsmPickerModifier.Value.IsPressed() && Input.GetKeyDown(InputBindings.FsmPick.Value)) {
             fsmInspectorModule.Objects.Clear();
             if (canUseFsmPicker) {
                 Cursor.visible = true;
@@ -271,7 +275,7 @@ public class DebugModPlus : BaseUnityPlugin {
             if (stateMachine)
                 fsmInspectorModule.Objects.Add(stateMachine!);
             else
-                ToastManager.Toast($"No state machine found at cursor");
+                ToastManager.Toast(ChineseText.T("No state machine found at cursor"));
         } catch (Exception e) {
             ToastManager.Toast(e);
         }

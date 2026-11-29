@@ -27,6 +27,7 @@ public class InfotextModule(ConfigEntry<InfotextModule.InfotextFilter> filter) {
     }
 
     private static bool infotextActive = false;
+    internal static bool IsActive => infotextActive;
     private string debugCanvasInfoText = "";
 
     [BindableMethod(Name = "Toggle Infotext")]
@@ -40,7 +41,7 @@ public class InfotextModule(ConfigEntry<InfotextModule.InfotextFilter> filter) {
         var text = "";
         if (infotextActive) {
             if (!SingletonBehaviour<GameCore>.IsAvailable()) {
-                text += "MainMenu ";
+                text += ChineseText.T("Main menu") + " ";
                 text += PlayerInputBinder.IsAvailable() ? PlayerInputBinder.Instance.currentStateType.ToString() : "";
             } else if (RCGTime.timeScale > 0 || UIManager.Instance.PausePanelUI.isActiveAndEnabled) {
                 text = UpdateInfoText();
@@ -101,46 +102,46 @@ public class InfotextModule(ConfigEntry<InfotextModule.InfotextFilter> filter) {
             if (filter.Value.HasFlag(InfotextFilter.GameInfo)) {
                 text += spacer;
                 text += infoData.GameLevel;
-                text += "\n" + "Game State: " + infoData.CoreState;
-                text += "\n" + "Cutscene: " + infoData.Cutscene;
+                text += "\n" + ChineseText.T("Game State: ") + infoData.CoreState;
+                text += "\n" + ChineseText.T("Cutscene: ") + infoData.Cutscene;
             }
 
             if (filter.Value.HasFlag(InfotextFilter.BasicPlayerInfo)) {
                 text += spacer;
-                text += "HP: " + infoData.PlayerHp + "/" + infoData.PlayerMaxHp + " (" + infoData.PlayerLostHp +
+                text += ChineseText.T("HP: ") + infoData.PlayerHp + "/" + infoData.PlayerMaxHp + " (" + infoData.PlayerLostHp +
                         ")";
-                text += "\n" + "Int Dmg: " + infoData.PlayerIntDmg + " (" + infoData.PlayerIntNewDmg + ")";
+                text += "\n" + ChineseText.T("Internal injury: ") + infoData.PlayerIntDmg + " (" + infoData.PlayerIntNewDmg + ")";
                 text += "\n";
-                text += "\n" + "Position: " + infoData.PlayerPos;
-                text += "\n" + "Speed: " + infoData.PlayerSpeed;
-                text += "\n" + "Avg Speed: " + infoData.PlayerAvgSpeed;
+                text += "\n" + ChineseText.T("Position: ") + infoData.PlayerPos;
+                text += "\n" + ChineseText.T("Speed: ") + infoData.PlayerSpeed;
+                text += "\n" + ChineseText.T("Average speed: ") + infoData.PlayerAvgSpeed;
             }
 
             if (filter.Value.HasFlag(InfotextFilter.RespawnInfo)) {
                 text += spacer;
-                text += "Spawn Pos: " + infoData.PlayerRespawn;
-                text += "\n" + "Safe Pos: " + infoData.PlayerSafePos;
-                text += "\n" + "Scene Pos: " + infoData.SceneRespawn;
+                text += ChineseText.T("Spawn position: ") + infoData.PlayerRespawn;
+                text += "\n" + ChineseText.T("Safe position: ") + infoData.PlayerSafePos;
+                text += "\n" + ChineseText.T("Scene position: ") + infoData.SceneRespawn;
             }
 
             if (filter.Value.HasFlag(InfotextFilter.AdvancedPlayerInfo)) {
                 text += spacer;
-                text += "Player State: " + infoData.playerState;
-                text += "\n" + "Player Rope: " + infoData.PlayerRope;
+                text += ChineseText.T("Player state: ") + infoData.playerState;
+                text += "\n" + ChineseText.T("Rope: ") + infoData.PlayerRope;
                 if (infoData.PlayerRope) text += " (x: " + infoData.PlayerRopeX + ")";
 
-                text += "\n" + "Player Ledge: " + infoData.PlayerLedge;
-                text += "\n" + "Player Wall: " + infoData.PlayerWall;
-                text += "\n" + "Player Kicked: " + infoData.PlayerKicked;
+                text += "\n" + ChineseText.T("Ledge: ") + infoData.PlayerLedge;
+                text += "\n" + ChineseText.T("Wall: ") + infoData.PlayerWall;
+                text += "\n" + ChineseText.T("Kicked: ") + infoData.PlayerKicked;
                 text += "\n";
-                text += "\n" + "Jump State: " + infoData.PlayerJumpState;
-                text += "\n" + "Jump Timer: " + infoData.PlayerJumpTimer;
+                text += "\n" + ChineseText.T("Jump state: ") + infoData.PlayerJumpState;
+                text += "\n" + ChineseText.T("Jump timer: ") + infoData.PlayerJumpTimer;
             }
 
             if (filter.Value.HasFlag(InfotextFilter.DamageInfo)) {
                 text += spacer;
-                text += "Tao Fruits: " + infoData.FruitCount;
-                text += "\n" + "Attack: " + infoData.AttackDamage + " | Tali: " + infoData.FooDamage;
+                text += ChineseText.T("Tao Fruits: ") + (infoData.FruitCount?.ToString() ?? ChineseText.T("Unavailable"));
+                text += "\n" + ChineseText.T("Attack: ") + infoData.AttackDamage + " | " + ChineseText.T("Talisman: ") + infoData.FooDamage;
             }
 
             //if (showEnemyInfo) {
@@ -152,8 +153,8 @@ public class InfotextModule(ConfigEntry<InfotextModule.InfotextFilter> filter) {
 
             if (filter.Value.HasFlag(InfotextFilter.InteractableInfo)) {
                 text += spacer;
-                text += "Interactables: ";
-                if (infoData.Interactables.Count == 0) text += "None";
+                text += ChineseText.T("Interactables: ");
+                if (infoData.Interactables.Count == 0) text += ChineseText.T("None");
                 else {
                     foreach (var interactable in infoData.Interactables) {
                         if (interactable is not "") text += "\n" + "  " + interactable;
@@ -182,15 +183,21 @@ public class InfotextModule(ConfigEntry<InfotextModule.InfotextFilter> filter) {
         if (!infotextActive) return;
 
         style ??= new GUIStyle(GUI.skin.box) {
+            font = ChineseText.Font,
             fontSize = 20,
             wordWrap = false,
             alignment = TextAnchor.UpperLeft,
+            padding = new RectOffset(10, 10, 10, 10),
             fontStyle = FontStyle.Bold,
             // normal = { background = TextureUtils.GetColorTexture(new Color(0, 0, 0, 0)) },
         };
 
-        var textSize = style.CalcSize(new GUIContent(debugCanvasInfoText));
-        GUI.Box(new Rect(10, 10, textSize.x, textSize.y), debugCanvasInfoText, style);
+        var content = new GUIContent(debugCanvasInfoText);
+        var textSize = style.CalcSize(content);
+        // CalcSize may underestimate multiline glyph bounds; use the larger height and extra breathing room.
+        var width = textSize.x + 16;
+        var height = Mathf.Max(textSize.y, style.CalcHeight(content, width)) + 20;
+        GUI.Box(new Rect(10, 10, width, height), content, style);
     }
 
     private GUIStyle? style;

@@ -52,7 +52,7 @@ public class SavestateModule(
             Log.Info($"Created savestate {name} in {sw.ElapsedMilliseconds}ms");
 
             SavestateCreated?.Invoke(this, EventArgs.Empty);
-            ToastManager.Toast($"Savestate {name} created");
+            ToastManager.Toast(ChineseText.Format("Savestate {0} created", name));
             return true;
         } catch (Exception e) {
             ToastManager.Toast(e.Message);
@@ -63,7 +63,7 @@ public class SavestateModule(
     public async Task<bool> LoadSavestateAt(string fullName) {
         var sw = Stopwatch.StartNew();
         if (!Savestates.TryGetValue(fullName, out var savestate)) {
-            ToastManager.Toast($"Savestate '{fullName}' not found");
+            ToastManager.Toast(ChineseText.Format("Savestate '{0}' not found", fullName));
             return false;
         }
 
@@ -115,10 +115,10 @@ public class SavestateModule(
         var bySlot = Savestates.List(slot, savestateLayer).ToList();
         switch (bySlot.Count) {
             case 0:
-                ToastManager.Toast($"Savestate '{slot}' not found");
+                ToastManager.Toast(ChineseText.Format("Savestate '{0}' not found", slot));
                 return;
             case > 1:
-                ToastManager.Toast($"Multiple savestates found at slot {slot}, picking {bySlot[0].FullName}");
+                ToastManager.Toast(ChineseText.Format("Multiple savestates found at slot {0}, picking {1}", slot, bySlot[0].FullName));
                 break;
         }
 
@@ -173,7 +173,7 @@ public class SavestateModule(
     }
 
     private static string? SavestateLayerFromModifiers() =>
-        Input.GetKey(KeyCode.LeftControl) | Input.GetKey(KeyCode.LeftControl)
+        InputBindings.SaveLayerModifier.Value.IsPressed()
             ? "Secondary"
             : null;
 
@@ -208,11 +208,11 @@ public class SavestateModule(
             }
 
             if (UiState != SavestateUIState.Off) {
-                if (Input.GetKeyDown(KeyCode.Escape)) UiState = SavestateUIState.Off;
+                if (InputBindings.SaveCancel.Value.IsDown()) UiState = SavestateUIState.Off;
 
                 for (var i = 0; i < 10; i++) {
-                    if (!Input.GetKeyDown(KeyCode.Alpha0 + i)
-                        && !Input.GetKeyDown(KeyCode.Keypad0 + i)) continue;
+                    if (!InputBindings.SaveSlots[i].Value.IsDown()
+                        && !InputBindings.SaveKeypadSlots[i].Value.IsDown()) continue;
 
                     var saveIndex = currentPage * ItemsPerPage + i;
 
@@ -237,8 +237,8 @@ public class SavestateModule(
     private int currentPage = 0;
 
     public void OnGui() {
-        style ??= new GUIStyle(GUI.skin.label) { fontSize = 18, wordWrap = false };
-        styleBox ??= new GUIStyle(GUI.skin.box) { fontSize = 18 };
+        style ??= new GUIStyle(GUI.skin.label) { font = ChineseText.Font, fontSize = 18, wordWrap = false };
+        styleBox ??= new GUIStyle(GUI.skin.box) { font = ChineseText.Font, fontSize = 18 };
 
         if (UiState != SavestateUIState.Off) {
             var maxSlotIndex = infos.Count > 0 ? infos.Max(kv => kv.Key) : 0;
@@ -255,8 +255,8 @@ public class SavestateModule(
             const int boxY = 50;
 
             var boxRect = new Rect(boxX, boxY, boxWidth, boxHeight);
-            var layer = savestateLayer != null ? $" {savestateLayer}" : "";
-            GUI.Box(boxRect, $"Page {currentPage + 1}/{totalPages}{layer} ({UiState})", styleBox);
+            var layer = savestateLayer != null ? " " + ChineseText.T("Secondary") : "";
+            GUI.Box(boxRect, ChineseText.Format("Page {0}/{1}{2} ({3})", currentPage + 1, totalPages, layer, ChineseText.SaveMode(UiState.ToString())), styleBox);
 
             // Display Items Dynamically
             GUILayout.BeginArea(new Rect(boxX + boxInset, boxY + 25, boxWidth - boxInset * 2, boxHeight));
@@ -266,7 +266,7 @@ public class SavestateModule(
                 if (infos.TryGetValue(index, out var info)) {
                     GUILayout.Label($"{index}    {info.name}", style);
                 } else {
-                    GUILayout.Label($"{index}    (free)", style);
+                    GUILayout.Label($"{index}    ({ChineseText.T("Empty")})", style);
                 }
             }
 

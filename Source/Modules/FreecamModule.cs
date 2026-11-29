@@ -47,7 +47,7 @@ public class FreecamModule {
     public static void Update() {
         if (!FreecamActive) return;
 
-        var goFast = Input.GetKey(KeyCode.LeftShift);
+        var goFast = Input.GetKey(InputBindings.CameraFast.Value);
         var freecamSpeed = Speed * (goFast ? FastMultiplier : 1);
 
         var mouseScroll = Input.mouseScrollDelta.y;
@@ -59,10 +59,10 @@ public class FreecamModule {
                 sceneCamTransform.position with { z = sceneCamTransform.position.z * diff * ScrollSpeed };
         }
 
-        var x = (Input.GetKey(KeyCode.D) ? 1 : 0) -
-                (Input.GetKey(KeyCode.A) ? 1 : 0);
-        var y = (Input.GetKey(KeyCode.W) ? 1 : 0) -
-                (Input.GetKey(KeyCode.S) ? 1 : 0);
+        var x = (Input.GetKey(InputBindings.CameraRight.Value) ? 1 : 0) -
+                (Input.GetKey(InputBindings.CameraLeft.Value) ? 1 : 0);
+        var y = (Input.GetKey(InputBindings.CameraUp.Value) ? 1 : 0) -
+                (Input.GetKey(InputBindings.CameraDown.Value) ? 1 : 0);
         var input = new Vector2(x, y);
 
 

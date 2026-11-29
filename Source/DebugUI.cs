@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using BepInEx.Configuration;
 using InputExtension;
+using DebugModPlus.Modules;
 using NineSolsAPI;
 using UnityEngine;
 
@@ -22,6 +23,10 @@ public class DebugUI : MonoBehaviour {
 
     private GUIStyle? styleButton;
     private GUIStyle? styleToggle;
+    private bool languageListOpen;
+    private Vector2 scrollPosition;
+    private Vector2 languageScrollPosition;
+    private GUIStyle? languageWindowStyle;
 
     private Dictionary<string, DebugActionToggle> toggles = new();
     private Dictionary<string, DebugAction> actions = new();
@@ -66,8 +71,10 @@ public class DebugUI : MonoBehaviour {
 
         const int padding = 20;
         styleButton ??= new GUIStyle(GUI.skin.box) {
+            font = ChineseText.Font,
             alignment = TextAnchor.MiddleRight,
-            padding = new RectOffset(padding, padding, padding, padding),
+            padding = new RectOffset(padding, padding, 8, 8),
+            fixedHeight = 60,
             fontSize = 20,
         };
 
@@ -83,7 +90,11 @@ public class DebugUI : MonoBehaviour {
         GUILayout.FlexibleSpace();
 
 
+        scrollPosition = GUILayout.BeginScrollView(scrollPosition, GUILayout.Width(360), GUILayout.Height(Screen.height - padding * 2));
         GUILayout.BeginVertical();
+
+        if (GUILayout.Button($"{ChineseText.T("Language")}: {ChineseText.CurrentName} ...", styleButton))
+            languageListOpen = true;
 
         foreach (var (name, toggle) in toggles)
             if (GUILayout.Button($"{name}: {toggle.Value}", styleButton)) {
@@ -93,15 +104,40 @@ public class DebugUI : MonoBehaviour {
             }
 
         foreach (var (name, toggle) in actions)
-            if (GUILayout.Button($"{name}", styleButton))
+            if (GUILayout.Button(ChineseText.Action(name), styleButton))
                 toggle.OnChange();
 
         GUILayout.EndVertical();
-
+        GUILayout.EndScrollView();
 
         GUILayout.EndHorizontal();
 
         GUILayout.FlexibleSpace();
         GUILayout.EndArea();
+
+        if (languageListOpen) {
+            languageWindowStyle ??= new GUIStyle(GUI.skin.window) {
+                font = ChineseText.Font,
+                fontSize = 20,
+                padding = new RectOffset(16, 16, 30, 16),
+            };
+            var width = Mathf.Min(380, Screen.width - 40);
+            var height = Mathf.Min(440, Screen.height - 40);
+            var rect = new Rect((Screen.width - width) / 2, (Screen.height - height) / 2, width, height);
+            GUI.ModalWindow(0x4E534C, rect, DrawLanguageWindow, ChineseText.T("Choose language"), languageWindowStyle);
+        }
+    }
+
+    private void DrawLanguageWindow(int id) {
+        languageScrollPosition = GUILayout.BeginScrollView(languageScrollPosition, GUILayout.ExpandHeight(true));
+        foreach (var option in ChineseText.Languages) {
+            var selected = option.Code == ChineseText.CurrentCode ? "[✓] " : "[  ] ";
+            if (GUILayout.Button(selected + option.DisplayName, styleButton)) {
+                ChineseText.SelectLanguage(option.Code);
+                languageListOpen = false;
+            }
+        }
+        GUILayout.EndScrollView();
+        if (GUILayout.Button(ChineseText.T("Close"), styleButton)) languageListOpen = false;
     }
 }

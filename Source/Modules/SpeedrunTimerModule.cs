@@ -89,7 +89,7 @@ internal class SegmentHistory {
 
         if (Last.segments.Count != PB.segments.Count && PB.segments.Count > 0) {
             ToastManager.Toast(
-                $"Finished in {Last.segments.Count} segments, as opposed to PB of {PB.segments.Count} segments. Clearing PB.");
+                ChineseText.Format("Finished in {0} segments, as opposed to PB of {1} segments. Clearing PB.", Last.segments.Count, PB.segments.Count));
         }
 
         FinishedPbDelta = Last.FinishedTime - PB.FinishedTime;
@@ -207,12 +207,12 @@ public class SpeedrunTimerModule(
 
     public void CycleTimerMode() {
         TimerMode = (TimerMode)((int)(TimerMode + 1) % timerModes.Length);
-        ToastManager.Toast("Speedrun timer mode: " + TimerMode switch {
-            TimerMode.Triggers => "Begin on start trigger",
-            TimerMode.AfterSavestate => "Begin after savestate",
-            TimerMode.NextRoom => "Begin on next room",
+        ToastManager.Toast(ChineseText.T("Speedrun timer mode: ") + (TimerMode switch {
+            TimerMode.Triggers => ChineseText.T("Begin on start trigger"),
+            TimerMode.AfterSavestate => ChineseText.T("Begin after savestate"),
+            TimerMode.NextRoom => ChineseText.T("Begin on next room"),
             _ => throw new ArgumentOutOfRangeException(),
-        });
+        }));
 
         ResetTimer();
         segments.Clear();
@@ -220,7 +220,7 @@ public class SpeedrunTimerModule(
     }
 
     public void ResetTimerUser() {
-        ToastManager.Toast("Resetting timer");
+        ToastManager.Toast(ChineseText.T("Resetting timer"));
         ResetTimer();
     }
 
@@ -236,10 +236,10 @@ public class SpeedrunTimerModule(
 
     public void PauseTimer() {
         if (State is SpeedrunTimerState.Running) {
-            ToastManager.Toast("Pausing timer");
+            ToastManager.Toast(ChineseText.T("Pausing timer"));
             State = SpeedrunTimerState.Paused;
         } else {
-            ToastManager.Toast("Resuming timer");
+            ToastManager.Toast(ChineseText.T("Resuming timer"));
             State = SpeedrunTimerState.Running;
         }
     }

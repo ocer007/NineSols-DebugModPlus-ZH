@@ -59,11 +59,11 @@ public class GameInfo {
     public float CummHPDmg;
     public float CummIntDmg;
 
-    public int FruitCount;
+    public int? FruitCount;
 
-    public int Fruit;
-    public int GreaterFruit;
-    public int TwinFruit;
+    public int? Fruit;
+    public int? GreaterFruit;
+    public int? TwinFruit;
 
     //add other damage here
     public float AttackDamage;
@@ -169,15 +169,17 @@ public class GameInfo {
             CummIntDmg;      //hidden
             */
 
-            Fruit = ((ItemData)GameConfig.Instance.allGameFlags.Flags.Find(item =>
-                item is ItemData data && data.Title == "Tao Fruit")).ownNum.CurrentValue;
-            GreaterFruit =
-                ((ItemData)GameConfig.Instance.allGameFlags.Flags.Find(item =>
-                    item is ItemData data && data.Title == "Greater Tao Fruit")).ownNum.CurrentValue;
-            TwinFruit = ((ItemData)GameConfig.Instance.allGameFlags.Flags.Find(item =>
-                item is ItemData data && data.Title == "Twin Tao Fruit")).ownNum.CurrentValue;
-
-            FruitCount = Fruit + GreaterFruit + TwinFruit;
+            // Titles are localized by the game; never let a missing item stop the rest of the panel.
+            int? FindFruit(params string[] titles) {
+                var flags = GameConfig.Instance?.allGameFlags?.Flags;
+                var item = flags?.Find(flag => flag is ItemData data && Array.IndexOf(titles, data.Title) >= 0) as ItemData;
+                return item?.ownNum?.CurrentValue;
+            }
+            Fruit = FindFruit("Tao Fruit", "道果");
+            GreaterFruit = FindFruit("Greater Tao Fruit", "大道果");
+            TwinFruit = FindFruit("Twin Tao Fruit", "双生道果", "雙生道果");
+            FruitCount = Fruit.HasValue && GreaterFruit.HasValue && TwinFruit.HasValue
+                ? Fruit.Value + GreaterFruit.Value + TwinFruit.Value : null;
 
             AttackDamage = player.normalAttackDealer.FinalValue;
             FooDamage = player.fooEffectDealer.FinalValue;

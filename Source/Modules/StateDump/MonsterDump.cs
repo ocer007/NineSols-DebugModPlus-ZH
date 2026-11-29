@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -79,7 +79,7 @@ public static class MonsterDump {
     }
 
     private static void DumpMonster(string fileName, MonsterBase monster) {
-        ToastManager.Toast($"Dumping {fileName}");
+        ToastManager.Toast(ChineseText.Format("Dumping {0}", fileName));
         var level = monster.monsterStat.monsterLevel;
         var dumpDir = Path.Combine(DumpDir, "Attacks", level.ToString(), fileName);
         Directory.CreateDirectory(dumpDir);

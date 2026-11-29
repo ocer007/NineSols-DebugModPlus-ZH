@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Linq;
 using DebugModPlus.Savestates;
 using NineSolsAPI;
@@ -25,7 +25,7 @@ public static class DebugModPlusInterop {
         if (DebugModPlus.Instance.SavestateModule.Savestates.TryGetValue(name, out var savestate, layer)) {
             var task = SavestateLogic.Load(savestate, SavestateLoadMode.None);
             if (!task.IsCompleted) {
-                ToastManager.Toast("Did not load savestate instantly");
+                ToastManager.Toast(ChineseText.T("Did not load savestate instantly"));
             }
 
             return true;

@@ -1,4 +1,4 @@
-﻿using NineSolsAPI;
+using NineSolsAPI;
 
 namespace DebugModPlus;
 
@@ -34,7 +34,7 @@ public class AnimatorSnapshot {
                 case AnimatorControllerParameterType.Trigger:
                     continue;
                 default:
-                    ToastManager.Toast($"Unsnapshotted param {param.type}");
+                    ToastManager.Toast(ChineseText.Format("Unsnapshotted param {0}", param.type));
                     break;
             }
         }

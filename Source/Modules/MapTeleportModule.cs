@@ -6,12 +6,12 @@ namespace DebugModPlus.Modules;
 
 public static class MapTeleportModule {
     public static void Update() {
-        var forceReloadScene = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
-        if (Input.GetMouseButtonDown(0) && UIManager.IsAvailable() && !DebugModPlus.JustGainedFocus) {
+        var forceReloadScene = InputBindings.MapReloadModifier.Value.IsPressed() || InputBindings.MapReloadAlternate.Value.IsPressed();
+        if (Input.GetKeyDown(InputBindings.MapClick.Value) && UIManager.IsAvailable() && !DebugModPlus.JustGainedFocus) {
             try {
                 TeleportToMap(Input.mousePosition, forceReloadScene);
             } catch (Exception e) {
-                ToastManager.Toast($"Could not teleport: {e}");
+                ToastManager.Toast(ChineseText.Format("Could not teleport: {0}", e));
             }
         }
     }
